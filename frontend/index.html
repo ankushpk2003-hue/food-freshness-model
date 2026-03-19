@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RipenessAI Pro | Dashboard</title>
+    <!-- Google Fonts for sleek typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar: Hardware Control -->
+        <aside class="sidebar glass-panel">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-microchip icon-accent"></i>
+                <h2>System Hardware</h2>
+            </div>
+            
+            <div class="hardware-status" id="hardware-status">
+                <div class="status-indicator online"></div>
+                <span id="status-text">Simulation Mode Enabled</span>
+            </div>
+
+            <div class="control-group">
+                <label for="com-port">Manual COM Port</label>
+                <input type="text" id="com-port" value="COM3" placeholder="e.g. COM3">
+            </div>
+
+            <div class="control-group toggle-group">
+                <label for="sim-toggle" class="toggle-label">
+                    <span>Enable Pitch Simulation</span>
+                    <p class="toggle-desc">Generates random telemetry baseline</p>
+                </label>
+                <label class="toggle-switch" for="sim-toggle">
+                    <input type="checkbox" id="sim-toggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="sidebar-footer">
+                <button class="btn btn-outline" id="btn-reconnect"><i class="fa-solid fa-rotate-right"></i> Reconnect</button>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard -->
+        <main class="main-content">
+            <header>
+                <h1 class="gradient-text">FOOD FRESHNESS DETECTOR</h1>
+                <p class="subtitle">AI-Powered Ripeness & Spoilage Analysis Engine</p>
+            </header>
+
+            <div class="dashboard-grid">
+                <!-- Sensor Telemetry Card -->
+                <section class="card glass-panel col-span-1">
+                    <div class="card-header">
+                        <i class="fa-solid fa-satellite-dish"></i>
+                        <h3>Sensor Telemetry</h3>
+                        <span class="badge" id="telemetry-badge">Simulated</span>
+                    </div>
+                    
+                    <div class="telemetry-display">
+                        <div class="gas-value-container">
+                            <span class="gas-value" id="gas-value">400</span>
+                            <span class="gas-unit">PPM</span>
+                        </div>
+                        <p class="gas-label">MQ-3 Gas Level</p>
+                        
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="gas-progress" style="width: 39%"></div>
+                        </div>
+                        <p class="progress-footer">Max threshold: 1024</p>
+                    </div>
+                </section>
+
+                <!-- Visual Input Card -->
+                <section class="card glass-panel col-span-1">
+                    <div class="card-header">
+                        <i class="fa-solid fa-camera"></i>
+                        <h3>Visual Input</h3>
+                    </div>
+                    
+                    <div class="upload-zone" id="upload-zone">
+                        <input type="file" id="file-input" accept=".jpg, .jpeg, .png" hidden>
+                        <div class="upload-content" id="upload-content">
+                            <i class="fa-solid fa-cloud-arrow-up text-3xl"></i>
+                            <p><strong>Click to upload</strong> or drag and drop</p>
+                            <p class="file-hints">JPG, PNG (Max 5MB)</p>
+                            <div class="divider text-xs opacity-50 my-2">- OR -</div>
+                            <button class="btn btn-outline btn-sm shadow-none w-auto mt-2" id="btn-open-camera"><i class="fa-solid fa-video"></i> Use Webcam</button>
+                        </div>
+                        
+                        <div class="webcam-view hidden" id="webcam-view">
+                            <video id="webcam-video" autoplay playsinline></video>
+                            <div class="webcam-controls">
+                                <button class="btn btn-primary btn-sm w-auto" id="btn-capture"><i class="fa-solid fa-camera"></i> Capture</button>
+                                <button class="btn btn-outline btn-sm w-auto" id="btn-close-camera"><i class="fa-solid fa-xmark"></i> Cancel</button>
+                            </div>
+                            <canvas id="webcam-canvas" class="hidden"></canvas>
+                        </div>
+                        <div class="image-preview hidden" id="image-preview">
+                            <img id="preview-img" src="" alt="Sample Preview">
+                            <button class="btn btn-close rounded" id="btn-remove-img"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary w-full mt-4 disabled" id="btn-analyze">Run AI Analysis <i class="fa-solid fa-wand-magic-sparkles"></i></button>
+                </section>
+            </div>
+
+            <!-- Analysis Results Section (Hidden initially) -->
+            <div id="results-loader" class="hidden">
+                <div class="spinner"></div>
+                <p>Analyzing physical and visual metrics...</p>
+            </div>
+
+            <section class="results-container hidden" id="results-section">
+                <div class="section-divider">
+                    <span>Fusion Analysis Results</span>
+                </div>
+                
+                <div class="results-grid">
+                    <div class="result-image glass-panel">
+                        <img id="result-img" src="" alt="Analyzed Sample">
+                        <div class="image-overlay" id="image-overlay">
+                            Scanning Details...
+                        </div>
+                    </div>
+                    
+                    <div class="result-details glass-panel">
+                        <div class="result-header">
+                            <h4>Classification</h4>
+                            <h2 class="result-label" id="result-label">Ripe</h2>
+                        </div>
+                        
+                        <div class="confidence-meter">
+                            <div class="confidence-circle">
+                                <svg viewBox="0 0 36 36" class="circular-chart">
+                                    <path class="circle-bg"
+                                        d="M18 2.0845
+                                        a 15.9155 15.9155 0 0 1 0 31.831
+                                        a 15.9155 15.9155 0 0 1 0 -31.831"
+                                    />
+                                    <path class="circle"
+                                        id="conf-circle"
+                                        stroke-dasharray="0, 100"
+                                        d="M18 2.0845
+                                        a 15.9155 15.9155 0 0 1 0 31.831
+                                        a 15.9155 15.9155 0 0 1 0 -31.831"
+                                    />
+                                </svg>
+                                <div class="percentage" id="fusion-score">0%</div>
+                            </div>
+                            <div class="confidence-info">
+                                <h5>Confidence Index</h5>
+                                <p>Combined visually + sensory data (Fusion)</p>
+                            </div>
+                        </div>
+
+                        <!-- Alerts Container -->
+                        <div class="alerts-container" id="alerts-container">
+                            <!-- Injected dynamically via JS -->
+                        </div>
+                        
+                        <button class="btn btn-outline w-full mt-auto" id="btn-reset">Analyze New Sample</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
